@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Dry January Tracker 2027 — 31-Day Challenge</title>
+<meta name="description" content="Free Dry January tracker for 2027. Check in every alcohol-free day on a 31-day grid and see how much money you save. No signup — your data stays in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Dry January Tracker 2027 — 31-Day Challenge">
+<meta property="og:description" content="Check in every alcohol-free day on a 31-day grid and see how much money you save. Free, no signup, your data stays in your browser.">
+<meta name="theme-color" content="#14324f">
+<style>
+  :root {
+    --navy: #14324f;
+    --gold: #c98f2d;
+    --green: #2e7d4f;
+    --green-bg: #e3f2e8;
+    --ink: #1c2733;
+    --muted: #5a6b7a;
+    --line: #dfe6ec;
+    --card: #ffffff;
+    --page: #f4f7f9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--page);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 600px; margin: 0 auto; padding: 24px 16px 40px; }
+  header { text-align: center; margin-bottom: 20px; }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 1.25;
+    color: var(--navy);
+  }
+  .sub { margin: 0; color: var(--muted); font-size: 16px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 16px;
+    margin-bottom: 16px;
+  }
+  .progress-text { font-size: 18px; font-weight: 700; color: var(--navy); margin: 0 0 8px; }
+  .bar {
+    height: 12px;
+    background: #e8edf1;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bar > div {
+    height: 100%;
+    width: 0%;
+    background: var(--green);
+    border-radius: 6px;
+    transition: width .2s ease;
+  }
+  .hint { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+  .weekdays, .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .weekdays { margin-bottom: 6px; }
+  .weekdays span {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .day {
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .day:hover { border-color: var(--navy); }
+  .day:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  .day[aria-pressed="true"] {
+    background: var(--green-bg);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .day[aria-pressed="true"]::after { content: " ✓"; font-size: 13px; }
+  .blank { aspect-ratio: 1 / 1; }
+  .savings label { display: block; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .savings-row { display: flex; align-items: center; gap: 8px; }
+  .savings-row span { font-size: 18px; font-weight: 700; }
+  .savings input {
+    width: 110px;
+    font: inherit;
+    font-size: 18px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .saved-total { font-size: 28px; font-weight: 800; color: var(--navy); margin: 12px 0 0; }
+  .saved-total small { font-size: 15px; font-weight: 600; color: var(--muted); }
+  .share-card { text-align: center; }
+  .share-card p { margin: 0 0 4px; font-size: 16px; }
+  .share-card .big { font-size: 22px; font-weight: 800; color: var(--navy); }
+  .btn {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 12px 22px;
+    background: var(--navy);
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 10px;
+  }
+  .btn:hover { background: #0e2438; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--navy); }
+  .reset {
+    display: block;
+    margin: 4px auto 0;
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Free Dry January Tracker 2027 — 31-Day Challenge</h1>
+    <p class="sub">Tap a day each morning you wake up alcohol-free. Free, no signup — your check-ins stay in your browser.</p>
+  </header>
+
+  <section class="card" aria-label="Progress">
+    <p class="progress-text" id="progressText">0 / 31 days done</p>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="31" aria-valuenow="0" aria-label="Days completed" id="progressBar"><div id="progressFill"></div></div>
+    <p class="hint">January 2027: 31 days. One tap per alcohol-free day — tap again to undo.</p>
+  </section>
+
+  <section class="card" aria-label="January 2027 calendar">
+    <div class="weekdays" aria-hidden="true">
+      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="reset" id="resetBtn" type="button">Reset all check-ins</button>
+  </section>
+
+  <section class="card savings" aria-label="Money saved">
+    <label for="costInput">How much do you usually spend on drinks per day?</label>
+    <div class="savings-row"><span>$</span><input id="costInput" type="number" min="0" step="1" value="10" inputmode="numeric" aria-label="Daily drink cost in US dollars"></div>
+    <p class="saved-total"><small>Money saved so far: </small><span id="savedTotal">$0</span></p>
+  </section>
+
+  <section class="card share-card" aria-label="Share your progress">
+    <p>Your progress</p>
+    <p class="big" id="shareText">0 days alcohol-free · $0 saved</p>
+    <p class="hint">Want to keep going after January? Track the whole year in the app.</p>
+    <a class="btn" href="https://apps.apple.com/app/id6838627469?ct=nondori-web">Get Nondori on the App Store</a>
+  </section>
+
+  <footer>
+    <p>Not affiliated with Alcohol Change UK.</p>
+    <p><a href="https://apps.apple.com/app/id6838627469?ct=nondori-web">Nondori — Quit Drinking Alcohol Tracker on the App Store</a></p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var DAYS = 31;
+  var START_OFFSET = 5; // Jan 1, 2027 is a Friday; Sunday-start weeks => 5 blank cells first
+  var DAYS_KEY = "nondori-dryjan2027-days";
+  var COST_KEY = "nondori-dryjan2027-cost";
+
+  var grid = document.getElementById("grid");
+  var progressText = document.getElementById("progressText");
+  var progressBar = document.getElementById("progressBar");
+  var progressFill = document.getElementById("progressFill");
+  var costInput = document.getElementById("costInput");
+  var savedTotal = document.getElementById("savedTotal");
+  var shareText = document.getElementById("shareText");
+  var resetBtn = document.getElementById("resetBtn");
+
+  function loadDays() {
+    try {
+      var raw = window.localStorage.getItem(DAYS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (d) { return Number.isInteger(d) && d >= 1 && d <= DAYS; });
+    } catch (e) { return []; }
+  }
+  function loadCost() {
+    try {
+      var raw = window.localStorage.getItem(COST_KEY);
+      var n = raw === null ? 10 : parseFloat(raw);
+      return isFinite(n) && n >= 0 ? n : 10;
+    } catch (e) { return 10; }
+  }
+  function saveDays(days) {
+    try { window.localStorage.setItem(DAYS_KEY, JSON.stringify(days)); } catch (e) {}
+  }
+  function saveCost(cost) {
+    try { window.localStorage.setItem(COST_KEY, String(cost)); } catch (e) {}
+  }
+
+  var checked = loadDays();
+  var cost = loadCost();
+
+  function isChecked(day) { return checked.indexOf(day) !== -1; }
+  function money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+
+  function render() {
+    var count = checked.length;
+    progressText.textContent = count + " / 31 days done";
+    progressBar.setAttribute("aria-valuenow", String(count));
+    progressFill.style.width = (count / DAYS * 100) + "%";
+    var saved = count * cost;
+    savedTotal.textContent = money(saved);
+    shareText.textContent = count + (count === 1 ? " day" : " days") + " alcohol-free · " + money(saved) + " saved";
+    var buttons = grid.querySelectorAll(".day");
+    for (var i = 0; i < buttons.length; i++) {
+      var day = parseInt(buttons[i].getAttribute("data-day"), 10);
+      buttons[i].setAttribute("aria-pressed", isChecked(day) ? "true" : "false");
+    }
+  }
+
+  function buildGrid() {
+    grid.textContent = "";
+    for (var i = 0; i < START_OFFSET; i++) {
+      var blank = document.createElement("div");
+      blank.className = "blank";
+      blank.setAttribute("aria-hidden", "true");
+      grid.appendChild(blank);
+    }
+    for (var d = 1; d <= DAYS; d++) {
+      (function (day) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "day";
+        b.setAttribute("data-day", String(day));
+        b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-label", "January " + day + ", 2027 — mark alcohol-free");
+        b.textContent = String(day);
+        b.addEventListener("click", function () {
+          var idx = checked.indexOf(day);
+          if (idx === -1) { checked.push(day); } else { checked.splice(idx, 1); }
+          checked.sort(function (a, c) { return a - c; });
+          saveDays(checked);
+          render();
+        });
+        grid.appendChild(b);
+      })(d);
+    }
+    for (var t = START_OFFSET + DAYS; t < 42; t++) {
+      var blank2 = document.createElement("div");
+      blank2.className = "blank";
+      blank2.setAttribute("aria-hidden", "true");
+      grid.appendChild(blank2);
+    }
+  }
+
+  costInput.value = String(cost);
+  costInput.addEventListener("input", function () {
+    var n = parseFloat(costInput.value);
+    cost = isFinite(n) && n >= 0 ? n : 0;
+    saveCost(cost);
+    render();
+  });
+  resetBtn.addEventListener("click", function () {
+    checked = [];
+    saveDays(checked);
+    render();
+  });
+
+  buildGrid();
+  render();
+})();
+</script>
+</body>
+</html>
