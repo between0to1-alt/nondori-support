@@ -126,6 +126,21 @@
     border-radius: 10px;
   }
   .btn:hover { background: #0e2438; }
+  .share-row { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .btn-secondary {
+    padding: 10px 18px;
+    background: #fff;
+    color: var(--navy);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    border: 2px solid var(--navy);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: #eef3f7; }
+  .btn-secondary:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  .share-feedback { margin: 10px 0 0; color: var(--green); font-size: 14px; font-weight: 700; min-height: 21px; }
   footer { text-align: center; color: var(--muted); font-size: 13px; }
   footer a { color: var(--navy); }
   .reset {
@@ -172,6 +187,11 @@
   <section class="card share-card" aria-label="Share your progress">
     <p>Your progress</p>
     <p class="big" id="shareText">0 days alcohol-free · $0 saved</p>
+    <div class="share-row">
+      <button class="btn-secondary" id="shareBtn" type="button">Share progress</button>
+      <button class="btn-secondary" id="copyBtn" type="button">Copy progress</button>
+    </div>
+    <p class="share-feedback" id="shareFeedback" role="status" aria-live="polite"></p>
     <p class="hint">Want to keep going after January? Track the whole year in the app.</p>
     <a class="btn" href="https://apps.apple.com/app/id6838627469?ct=nondori-web">Get Nondori on the App Store</a>
   </section>
@@ -198,6 +218,10 @@
   var savedTotal = document.getElementById("savedTotal");
   var shareText = document.getElementById("shareText");
   var resetBtn = document.getElementById("resetBtn");
+  var shareBtn = document.getElementById("shareBtn");
+  var copyBtn = document.getElementById("copyBtn");
+  var shareFeedback = document.getElementById("shareFeedback");
+  var TRACKER_URL = "https://between0to1-alt.github.io/nondori-support/dry-january-2027/";
 
   function loadDays() {
     try {
@@ -289,6 +313,53 @@
     saveDays(checked);
     render();
   });
+
+  function shareMessage() {
+    return "Dry January 2027: " + shareText.textContent + ". Track yours free: " + TRACKER_URL;
+  }
+  function setFeedback(msg) {
+    shareFeedback.textContent = msg;
+  }
+  function copyProgress() {
+    var text = shareMessage();
+    function fallbackCopy() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "absolute";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      setFeedback(ok ? "Copied!" : "Copy failed — long-press the text above to copy it.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        setFeedback("Copied!");
+      }, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  }
+  shareBtn.addEventListener("click", function () {
+    if (navigator.share) {
+      navigator.share({
+        title: "Free Dry January Tracker 2027",
+        text: shareMessage(),
+        url: TRACKER_URL
+      }).then(function () {
+        setFeedback("");
+      }, function (err) {
+        // User dismissed the share sheet: stay silent. Other errors: fall back to copy.
+        if (!err || err.name !== "AbortError") { copyProgress(); }
+      });
+    } else {
+      copyProgress();
+    }
+  });
+  copyBtn.addEventListener("click", copyProgress);
 
   buildGrid();
   render();
